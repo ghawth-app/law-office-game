@@ -429,6 +429,12 @@ body::before{
   padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center;max-width:92vw}
 .donebanner.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .donebanner small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:3px}
+
+.awaybar{display:none;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(180deg,#2b2314,#1d1810);border:1px solid rgba(212,175,55,.35);font-size:13px}
+.awaybar.on{display:flex}
+.awaybar b{color:#ffd97a}
+.awaybar button{margin-inline-start:auto;white-space:nowrap}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -470,6 +476,8 @@ body::before{
 
   <!-- ============ OFFICE ============ -->
   <section class="pane on" id="pane-office">
+    <div class="awaybar" id="awayBar"><span>🌙 <b>المكتب مقفول</b> — انت في البيت، والقضايا واقفة. الشركات شغالة والطاقة بترجع أسرع.</span>
+      <button class="btn gold" data-act="office">افتح المكتب</button></div>
     <div class="scene">
       <div class="wall"></div>
       <div class="floor"></div>
@@ -716,8 +724,10 @@ var TIERS = {
   civil:      {key:"civil",      label:"مدني",   baseFee:28,  baseDur:22,  rep:1,  lib:0, cls:"civil"},
   commercial: {key:"commercial", label:"تجاري",  baseFee:110, baseDur:46,  rep:3,  lib:1, cls:"commercial"},
   criminal:   {key:"criminal",   label:"جنائي",  baseFee:360, baseDur:92,  rep:8,  lib:2, cls:"criminal"},
-  major:      {key:"major",      label:"قضايا كبرى", baseFee:1400, baseDur:180, rep:22, lib:3, cls:"major"}
+  major:      {key:"major",      label:"قضايا كبرى", baseFee:1400, baseDur:180, rep:22, lib:3, cls:"major"},
+  mega:       {key:"mega",       label:"قضايا ضخمة", baseFee:9000, baseDur:320, rep:60, lib:5, cls:"major"}
 };
+function tierOf(k){ return TIERS[k] || TIERS.major; }
 
 var CASES = {
   civil: [
@@ -1043,7 +1053,7 @@ function openCase(offerId){
   if(idx<0) return;
   if(S.cases.length >= capacity()){ toast("مفيش مكان — وظّف محامي أو كبّر المكتب"); return; }
   var o = S.offers[idx];
-  var t = TIERS[o.tier];
+  var t = tierOf(o.tier);
   var lw = freeLawyer();
   var c = {
     id:o.id, tier:o.tier, title:o.title, client:o.client,
@@ -1060,7 +1070,7 @@ function openCase(offerId){
 }
 
 function completeCase(c){
-  var t = TIERS[c.tier];
+  var t = tierOf(c.tier);
   S.money += c.fee; S.earned += c.fee; S.rep += t.rep;
   logIt("قضية <b>"+esc(c.title)+"</b> خلصت — <b>+"+fmt(c.fee)+"</b> أتعاب و +"+t.rep+" سمعة");
   toast("✅ "+c.title+" — +"+fmt(c.fee)+" أتعاب");
@@ -1201,7 +1211,7 @@ function renderCases(){
     h += '<div class="card" style="text-align:center;color:var(--muted2);font-size:12.5px;padding:22px">مفيش قضايا شغّالة دلوقتي — اختار قضية من اللي تحت.</div>';
   }
   for(var i=0;i<S.cases.length;i++){
-    var c = S.cases[i], t = TIERS[c.tier];
+    var c = S.cases[i], t = tierOf(c.tier);
     h += '<div class="card">'
       + '<span class="tag '+t.cls+'">'+t.label+'</span>'
       + '<h3 class="case-title">'+esc(c.title)+'</h3>'
@@ -1219,7 +1229,7 @@ function renderOffers(){
   var el = $("#offers");
   var h = "";
   for(var i=0;i<S.offers.length;i++){
-    var o = S.offers[i], t = TIERS[o.tier];
+    var o = S.offers[i], t = tierOf(o.tier);
     var fee = caseFee(t), dur = caseDur(t);
     var full = S.cases.length >= capacity();
     h += '<div class="card">'
@@ -1351,8 +1361,13 @@ function doneBanner(title, fee){
   doneTimer = setTimeout(function(){ el.classList.remove("on"); }, 2600);
 }
 
+function safe(fn, name){
+  try{ fn(); }catch(e){ if(window.console && console.warn) console.warn("render "+name, e); }
+}
 function renderAll(){
-  renderStats(); renderRoster(); renderCases(); renderOffers(); renderStaff(); renderHire(); renderUpg(); renderLog(); renderGuide(); renderExtras();
+  safe(renderStats,"stats"); safe(renderRoster,"roster"); safe(renderCases,"cases"); safe(renderOffers,"offers");
+  safe(renderStaff,"staff"); safe(renderHire,"hire"); safe(renderUpg,"upg"); safe(renderLog,"log");
+  safe(renderGuide,"guide"); safe(renderExtras,"extras");
 }
 
 /* ---------- dialogue ---------- */
@@ -1581,8 +1596,34 @@ var SB_KEY = "sb_publishable_TvByoTWLiHtBKtKdhON8MQ_SylrB4F1";
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
 var ME = null, pendingClicks = 0, onlineList = [], lbRows = [], sharedData = null, chan = null, loopsOn = false;
 
+function isAuthErr(e){
+  var m = String((e && (e.message || e.error_description)) || "");
+  return !!(e && (e.code === "PGRST301" || e.status === 401)) || /jwt|invalid token|not authenticated|unauthorized|401/i.test(m);
+}
+var refreshing = null, sessionDead = false, lastServerOk = 0;
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden || !ME) return;
+  sb.auth.refreshSession().then(function(r){
+    if(r && r.error) return;
+    return rpc("game_tick").then(function(d){ if(d && d.ok) adopt(d.state); });
+  }).catch(function(){});
+});
+function sessionExpired(){
+  if(sessionDead) return;
+  sessionDead = true; ME = null;
+  var ov = $("#authOverlay"); if(ov) ov.classList.add("on");
+  authErr("انتهت الجلسة — سجّل دخول تاني بنفس الاسم والباسورد");
+}
 function rpc(fn, args){
-  return sb.rpc(fn, args||{}).then(function(r){ if(r.error) throw r.error; return r.data; });
+  return sb.rpc(fn, args||{}).then(function(r){
+    if(!r.error) return r.data;
+    if(!isAuthErr(r.error)) throw r.error;
+    if(!refreshing) refreshing = sb.auth.refreshSession().then(function(){ refreshing = null; }).catch(function(e){ refreshing = null; throw e; });
+    return refreshing.then(function(){ return sb.rpc(fn, args||{}); }).then(function(r2){
+      if(r2.error){ if(isAuthErr(r2.error)) sessionDead = true; throw r2.error; }
+      return r2.data;
+    });
+  });
 }
 function authErr(m){ var e=$("#auErr"); if(e) e.textContent = m || ""; }
 function arErr(m){
@@ -1625,9 +1666,9 @@ function adopt(st){
   S.comfort = Number(st.comfort)||0; S.crate = Number(st.crate)||0;
   S.diamonds = Number(st.diamonds)||0; S.isAdmin = !!st.is_admin;
   S.holdval = Number(st.holdval)||0; S.food = Number(st.food)||0; S.trades = Number(st.trades)||0;
-  S.rateSnap = Number(st.rate)||0; S.started = true;
+  S.rateSnap = Number(st.rate)||0; S.started = true; lastServerOk = now(); sessionDead = false;
   lastTick = now();
-  renderAll(); updateStats();
+  try{ renderAll(); updateStats(); }catch(e){}
   if(chan && ME) { try{ chan.track({username:ME.username, money:Math.floor(S.money), office:S.upg.office||0}); }catch(e){} }
 }
 
@@ -1672,7 +1713,7 @@ function talkBoost(staffId){
 /* ---------- tick: display only ---------- */
 function tick(){
   var t = now(), dt = Math.min(5,(t-lastTick)/1000); lastTick = t;
-  if(S.started && !document.hidden) S.money += (S.rateSnap||0)*dt;
+  if(S.started && !document.hidden && (now()-lastServerOk) < 20000) S.money += (S.rateSnap||0)*dt;
   var sp = caseSpeed();
   for(var i=0;i<S.cases.length;i++){
     var c = S.cases[i];
@@ -1843,6 +1884,9 @@ function renderHome(){
   var nh = $("#nHome"); if(nh) nh.textContent = Object.keys(S.home||{}).length;
 }
 
+function renderAway(){
+  var b = $("#awayBar"); if(b) b.className = "awaybar" + (S.atHome ? " on" : "");
+}
 function renderEnergyBar(){
   var bar = $("#stEnergyBar"), lab = $("#stEnergyLab");
   if(bar) bar.style.width = Math.max(0,Math.min(100,S.energy)) + "%";
@@ -1964,7 +2008,7 @@ function buyWithDia(kind, key){
   }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
 }
 
-function renderExtras(){ renderBoard(); renderOnline(); renderShared(); renderCompanies(); renderMarket(); renderHome(); renderEnergyBar(); renderDiamonds(); renderAdmin(); }
+function renderExtras(){ safe(renderBoard,"board"); safe(renderOnline,"online"); safe(renderShared,"shared"); safe(renderCompanies,"companies"); safe(renderMarket,"market"); safe(renderHome,"home"); safe(renderEnergyBar,"energy"); safe(renderAway,"away"); safe(renderDiamonds,"diamonds"); safe(renderAdmin,"admin"); }
 
 /* ---------- loops ---------- */
 function startLoops(){
@@ -1977,7 +2021,7 @@ function startLoops(){
         if(d.ok){ adopt(d.state); if(d.tired) toast("تعبت — روح البيت وارتاح"); }
         else if(d.error==="tired"){ toast("تعبت — روح البيت وارتاح"); adopt(d.state); }
         else pendingClicks += n;
-      }).catch(function(){ pendingClicks += n; });
+      }).catch(function(e){ if(isAuthErr(e)){ sessionExpired(); return; } pendingClicks += n; });
     }
   }, 1200);
   setInterval(function(){
@@ -1989,7 +2033,7 @@ function startLoops(){
         else if(e.offline){ toast("أثناء غيابك: المكتب كسب "+fmt(e.offline)+" أتعاب"); }
       });
       adopt(d.state);
-    }).catch(function(){});
+    }).catch(function(e){ if(isAuthErr(e)) sessionExpired(); });
   }, 4000);
   setInterval(function(){ if(ME && activeTab==="market") loadMarket(); }, 9000);
   setInterval(function(){ if(ME) loadMarket(); }, 25000);
@@ -2017,6 +2061,7 @@ function startPresence(){
 
 /* ---------- auth ---------- */
 function afterLogin(){
+  sessionDead = false;
   var overlay = $("#authOverlay"); if(overlay) overlay.classList.remove("on");
   var intro = $("#intro"); if(intro) intro.style.display = "none";
   rpc("game_register",{p_username:ME.username}).then(function(d){
