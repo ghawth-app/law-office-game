@@ -423,6 +423,12 @@ body::before{
 .st-pending{color:#ffc98a}.st-approved{color:#7ee2a8}.st-rejected{color:#ff8f8f}
 #tabs button:last-child:nth-child(3n+1){grid-column:span 3}
 .dbtn{background:rgba(120,200,255,.16);border:1px solid rgba(120,200,255,.35);color:#cfe9ff;border-radius:9px;font-size:11px;padding:6px 8px}
+
+.donebanner{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-24px);z-index:99;opacity:0;transition:all .35s ease;
+  background:linear-gradient(180deg,#1d3a2b,#12241b);border:1px solid rgba(126,226,168,.45);color:#d9ffe9;border-radius:14px;
+  padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center;max-width:92vw}
+.donebanner.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.donebanner small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:3px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -661,6 +667,7 @@ body::before{
 </div>
 
 <div id="toasts"></div>
+<div class="donebanner" id="doneBanner"></div>
 
 <div class="intro" id="intro">
   <div class="box">
@@ -1317,6 +1324,33 @@ function renderGuide(){
   $("#guide").style.display = left ? "block" : "none";
 }
 
+
+function chime(){
+  if(!S.sound) return;
+  try{
+    if(!actx){ var AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; actx = new AC(); }
+    if(actx.state === "suspended") actx.resume();
+    var t0 = actx.currentTime;
+    [523.25, 659.25, 783.99].forEach(function(f, i){
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(f, t0 + i*0.09);
+      g.gain.setValueAtTime(0.0001, t0 + i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.07, t0 + i*0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + i*0.09 + 0.26);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0 + i*0.09); o.stop(t0 + i*0.09 + 0.28);
+    });
+  }catch(e){}
+}
+var doneTimer = null;
+function doneBanner(title, fee){
+  var el = $("#doneBanner"); if(!el) return;
+  el.innerHTML = "✅ المهمة تمت" + (title ? "<small>"+esc(title)+" — +"+fmt(fee)+" أتعاب</small>" : "");
+  el.classList.add("on");
+  if(doneTimer) clearTimeout(doneTimer);
+  doneTimer = setTimeout(function(){ el.classList.remove("on"); }, 2600);
+}
+
 function renderAll(){
   renderStats(); renderRoster(); renderCases(); renderOffers(); renderStaff(); renderHire(); renderUpg(); renderLog(); renderGuide(); renderExtras();
 }
@@ -1951,7 +1985,7 @@ function startLoops(){
     rpc("game_tick").then(function(d){
       if(!d.ok) return;
       (d.events||[]).forEach(function(e){
-        if(e.title){ toast("✅ "+e.title+" — +"+fmt(e.fee)); logIt("قضية <b>"+esc(e.title)+"</b> خلصت — <b>+"+fmt(e.fee)+"</b>"); }
+        if(e.title){ chime(); doneBanner(e.title, e.fee); toast("✅ "+e.title+" — +"+fmt(e.fee)); logIt("قضية <b>"+esc(e.title)+"</b> خلصت — <b>+"+fmt(e.fee)+"</b>"); }
         else if(e.offline){ toast("أثناء غيابك: المكتب كسب "+fmt(e.offline)+" أتعاب"); }
       });
       adopt(d.state);
