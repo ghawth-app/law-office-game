@@ -383,6 +383,46 @@ body::before{
 .shared .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a24a,#f8d299)}
 .shared .meta{display:flex;justify-content:space-between;font-size:12px;color:#9fb0c6;margin-bottom:4px}
 
+
+.energy{margin-top:6px}
+.energy .bar{height:8px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden}
+.energy .bar i{display:block;height:100%;background:linear-gradient(90deg,#6fd6a0,#a8e063);transition:width .3s}
+.energy .lab{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-bottom:4px}
+.mkt{display:grid;gap:8px}
+.mrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.mrow .nm{flex:1;font-size:13px}
+.mrow .px{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700}
+.mrow .chg{font-size:11px;min-width:46px;text-align:left}
+.mrow .chg.up{color:#7ee2a8}.mrow .chg.dn{color:#ff8f8f}
+.mrow .qty{font-size:11px;opacity:.7;min-width:44px;text-align:center}
+.spark{width:70px;height:22px}
+.mbtn{display:flex;gap:6px}
+.mbtn button{font-size:11px;padding:6px 9px;border-radius:9px}
+.shopgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sitem{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.sitem .nm{font-size:13px}.sitem .p{font-size:12px;opacity:.75}
+.sitem .ef{font-size:11px;opacity:.6}
+.cocard{display:flex;flex-direction:column;gap:8px}
+.cocard .top{display:flex;align-items:center;gap:8px}
+.cocard .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(212,175,55,.14);font-size:18px}
+.cocard .nm{flex:1;font-size:14px;font-weight:700}
+.cocard .lv{font-size:11px;opacity:.7}
+.cocard .inc{font-size:12px;color:#9ee6b8}
+.homestat{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-bottom:6px}
+.restcard{display:flex;gap:8px;flex-wrap:wrap}
+.restcard .btn{flex:1;min-width:130px}
+
+.diapacks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.diapack{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:rgba(120,200,255,.07);border:1px solid rgba(120,200,255,.18);text-align:center}
+.diapack .am{font-size:20px;font-weight:800;color:#9fd8ff}
+.diapack .pr{font-size:12px;opacity:.8}
+.diapack .btn{font-size:12px;padding:7px 8px}
+.diabal{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+.diabal b{font-size:20px;color:#9fd8ff}
+.reqrow{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12px;margin-bottom:6px}
+.st-pending{color:#ffc98a}.st-approved{color:#7ee2a8}.st-rejected{color:#ff8f8f}
+#tabs button:last-child:nth-child(3n+1){grid-column:span 3}
+.dbtn{background:rgba(120,200,255,.16);border:1px solid rgba(120,200,255,.35);color:#cfe9ff;border-radius:9px;font-size:11px;padding:6px 8px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -403,6 +443,10 @@ body::before{
       <div class="stat plain"><span>السمعة</span><b id="stRep">0</b></div>
       <button class="iconbtn" id="btnSound" title="الصوت">🔊</button>
     </div>
+    <div class="energy" id="stEnergy">
+      <div class="lab"><span>الطاقة</span><span id="stEnergyLab">100</span></div>
+      <div class="bar"><i id="stEnergyBar" style="width:100%"></i></div>
+    </div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -410,8 +454,12 @@ body::before{
     <button data-tab="cases">القضايا<span class="n" id="nCases">0</span></button>
     <button data-tab="staff">الفريق<span class="n" id="nStaff">0</span></button>
     <button data-tab="upgrades">الترقيات<span class="n" id="nUpg">0</span></button>
+    <button data-tab="companies">شركاتي<span class="n" id="nComp">0</span></button>
+    <button data-tab="market">السوق<span class="n" id="nGold">—</span></button>
+    <button data-tab="home">البيت<span class="n" id="nHome">0</span></button>
     <button data-tab="board">المتصدرين<span class="n" id="nBoard">★</span></button>
     <button data-tab="online">أونلاين<span class="n" id="nOnline">0</span></button>
+    <button data-tab="dia">VIP<span class="n" id="nDia">0</span></button>
   </nav>
 
   <!-- ============ OFFICE ============ -->
@@ -493,6 +541,83 @@ body::before{
   <section class="pane" id="pane-upgrades">
     <div class="sec-title"><h2>ترقيات المكتب</h2><span class="hint">كل ترقية بتغيّر شكل الشغل</span></div>
     <div class="grid" id="upgList"></div>
+  </section>
+
+
+  <!-- ============ COMPANIES ============ -->
+  <section class="pane" id="pane-companies">
+    <div class="sec-title"><h2>شركاتي</h2><span class="hint">شركات بتشتغل مع المكتب وتجيب دخل لوحدها</span></div>
+    <div class="grid two" id="companyList"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:15px">إجمالي دخل الشركات</h2><span class="hint" id="crateTotal">0 / ث</span></div>
+      <div class="hint">الشركات بتكسب حتى وانت في البيت أو مش فاتح اللعبة — بس بسقف ساعات زي المكتب.</div>
+    </div>
+  </section>
+
+  <!-- ============ MARKET ============ -->
+  <section class="pane" id="pane-market">
+    <div class="sec-title"><h2>السوق</h2><span class="hint" id="mktHint">دهب وأسهم — الأسعار بتتحرك كل ثانية</span></div>
+    <div class="mkt" id="marketList"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:15px">محفظتك</h2><span class="hint" id="holdTotal">0</span></div>
+      <div id="holdList" class="hint">لسه مشتريتش حاجة</div>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="pane" id="pane-home">
+    <div class="sec-title"><h2>البيت</h2><span class="hint" id="homeHint">اقفل المكتب وارتاح، أو نزّل السوق</span></div>
+    <div class="card">
+      <div class="homestat"><span>الطاقة</span><b id="homeEnergy">100</b></div>
+      <div class="energy"><div class="bar"><i id="homeEnergyBar" style="width:100%"></i></div></div>
+      <div class="homestat" style="margin-top:10px"><span>راحة البيت</span><b id="homeComfort">0</b></div>
+      <div class="restcard" style="margin-top:12px">
+        <button class="btn gold" data-act="rest" id="btnRest">اقفل المكتب وروح البيت</button>
+        <button class="btn ghost" data-act="office" id="btnOffice">افتح المكتب</button>
+      </div>
+      <div class="hint" style="margin-top:10px">وانت في البيت: القضايا بتقف، الشركات بتكمل، والطاقة بترجع ٣ أضعاف.</div>
+    </div>
+    <div class="sec-title" style="margin-top:16px"><h2>السوبر ماركت</h2><span class="hint">خضار وأكل للبيت</span></div>
+    <div class="shopgrid" id="foodShop"></div>
+    <div class="sec-title" style="margin-top:16px"><h2>أثاث وأجهزة</h2><span class="hint">كل حاجة بترفع راحة البيت</span></div>
+    <div class="shopgrid" id="homeShop"></div>
+  </section>
+
+
+  <!-- ============ DIAMONDS ============ -->
+  <section class="pane" id="pane-dia">
+    <div class="card">
+      <div class="diabal"><span>رصيد الماس (VIP)</span><b id="diaBal">0</b><span class="hint" style="margin-inline-start:auto">💎</span></div>
+      <div class="hint">الماس بيتشحن بتحويل فودافون كاش على الرقم اللي تحت، وبعد ما تبعت التحويل اكتب رقم العملية هنا واستنى الموافقة.</div>
+    </div>
+
+    <div class="sec-title" style="margin-top:14px"><h2>باقات VIP</h2><span class="hint">اختار باقة</span></div>
+    <div class="diapacks" id="diaPacks"></div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="sec-title" style="margin:0 0 8px"><h2 style="font-size:15px">التحويل</h2><span class="hint">فودافون كاش</span></div>
+      <div class="num" id="diaNum">01001081015<button class="cpy" id="diaCopy">نسخ</button></div>
+      <div class="hint" id="diaAmount">اختار باقة عشان يظهر المبلغ بالظبط</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="diaRef" placeholder="رقم عملية التحويل" style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;color:#fff;font-size:13px">
+        <button class="btn gold" id="diaSend" style="min-width:110px">ابعت الطلب</button>
+      </div>
+      <div class="fine" style="margin-top:8px">مفيش دفع أونلاين ولا كارت. التحويل بيتم منك على المحفظة، والإضافة بتتأكد يدويًا.</div>
+    </div>
+
+    <div class="sec-title" style="margin-top:14px"><h2>طلباتي</h2><span class="hint" id="diaHint">—</span></div>
+    <div id="diaReqs"><div class="hint">لسه مفيش طلبات</div></div>
+
+    <div id="adminBox" style="display:none;margin-top:14px">
+      <button class="btn ghost" data-act="adm" style="width:100%">طلبات الشحن المنتظرة</button>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section class="pane" id="pane-admin">
+    <div class="sec-title"><h2>طلبات شحن VIP</h2><span class="hint" id="admHint">—</span></div>
+    <div id="admList"><div class="hint">بيتحمّل…</div></div>
+    <button class="btn ghost" data-act="dia" style="width:100%;margin-top:12px">رجوع</button>
   </section>
 
   <!-- ============ LEADERBOARD ============ -->
@@ -635,7 +760,8 @@ var ACCOUNTANTS = ["فؤاد","عماد","ماهر","سمير","إيهاب","ش�
 var ROLES = {
   lawyer:      {key:"lawyer",      label:"محامي",     plural:"محاميين", cost:60,  growth:1.22, color:"#8fc3ff"},
   secretary:   {key:"secretary",   label:"سكرتيرة",   plural:"سكرتارية", cost:180, growth:1.30, color:"#ffc98a"},
-  accountant:  {key:"accountant",  label:"محاسب",     plural:"محاسبين", cost:420, growth:1.34, color:"#9ee6b8"}
+  accountant:  {key:"accountant",  label:"محاسب",     plural:"محاسبين", cost:420, growth:1.34, color:"#9ee6b8"},
+  manager:     {key:"manager",     label:"مدير شركات", plural:"مديرين",  cost:5000,growth:1.55, color:"#d4af37"}
 };
 
 var LINES = {
@@ -697,18 +823,26 @@ var ICONS = {
 function icon(k){ return '<span class="ico">' + (ICONS[k]||'') + '</span>'; }
 
 var UPGRADES = [
-  {key:"printer", name:"ماكينة طباعة", icon:"printer", max:5, costs:[150,900,4200,18000,80000],
+  {key:"printer", name:"ماكينة طباعة", icon:"printer", max:8, costs:[150,900,4200,18000,80000],
    desc:"+2 أتعاب لكل دوسة على الورق"},
-  {key:"library", name:"مكتبة قانونية", icon:"library", max:3, costs:[700,6500,60000],
+  {key:"library", name:"مكتبة قانونية", icon:"library", max:6, costs:[700,6500,60000],
    desc:"تفتح قضايا أكبر +8% أتعاب"},
-  {key:"car", name:"عربية المكتب", icon:"car", max:3, costs:[1200,9500,75000],
+  {key:"car", name:"عربية المكتب", icon:"car", max:6, costs:[1200,9500,75000],
    desc:"-12% في مدة كل قضية"},
-  {key:"office", name:"مكتب أكبر", icon:"office", max:4, costs:[2200,16000,120000,900000],
+  {key:"office", name:"مكتب أكبر", icon:"office", max:7, costs:[2200,16000,120000,900000],
    desc:"+12% دخل، ومكان أكبر للفريق"},
-  {key:"archive", name:"أرشيف إلكتروني", icon:"archive", max:3, costs:[2500,20000,150000],
+  {key:"archive", name:"أرشيف إلكتروني", icon:"archive", max:5, costs:[2500,20000,150000],
    desc:"+2 ساعة أرباح وقت غيابك"},
-  {key:"branch", name:"فرع تاني", icon:"branch", max:1, costs:[32000],
-   desc:"+6 أتعاب كل ثانية +20% أتعاب"}
+  {key:"branch", name:"فرع تاني", icon:"branch", max:3, costs:[32000,900000,14000000],
+   desc:"+6 أتعاب كل ثانية +20% أتعاب لكل فرع"},
+  {key:"marketing", name:"تسويق", icon:"printer", max:5, costs:[5000,45000,320000,2100000,12000000],
+   desc:"+10% دخل الشركات لكل مستوى"},
+  {key:"training", name:"تدريب الفريق", icon:"library", max:5, costs:[8000,60000,420000,2800000,16000000],
+   desc:"+8% سرعة القضايا"},
+  {key:"penthouse", name:"بيت كبير", icon:"office", max:4, costs:[15000,140000,1100000,7500000],
+   desc:"+25% سرعة رجوع الطاقة"},
+  {key:"broker", name:"سمسار السوق", icon:"archive", max:4, costs:[25000,220000,1800000,12000000],
+   desc:"-0.3% عمولة في كل صفقة"}
 ];
 
 /* ---------- state ---------- */
@@ -728,6 +862,7 @@ function freshState(){
     rateSnap:0,
     boosts:{},                      // role -> until ts
     lastTalk:{},
+    energy:100, atHome:false, companies:{}, holdings:{}, home:{}, comfort:0, crate:0, holdval:0, food:0, trades:0,
     offlineMsg:null
   };
 }
@@ -1121,7 +1256,7 @@ function renderStaff(){
 function renderHire(){
   var el = $("#hireList");
   var h = "";
-  var order = ["lawyer","secretary","accountant"];
+  var order = ["lawyer","secretary","accountant","manager"];
   for(var i=0;i<order.length;i++){
     var r = order[i], R = ROLES[r], cost = staffCost(r);
     var afford = S.money >= cost;
@@ -1151,7 +1286,9 @@ function renderUpg(){
       + '<div class="d">'+u.desc+'</div><div class="pips">'+pips+'</div></div>'
       + (maxed
           ? '<span class="btn dim sm">خلصت</span>'
-          : '<button class="btn '+(afford?"gold":"dim")+' sm" data-act="buy" data-key="'+u.key+'" '+(afford?"":"disabled")+'>طوّر<div class="cost">'+fmt(cost)+'</div></button>')
+          : '<div style="display:flex;gap:6px;align-items:center">'
+            + '<button class="btn '+(afford?"gold":"dim")+' sm" data-act="buy" data-key="'+u.key+'" '+(afford?"":"disabled")+'>طوّر<div class="cost">'+fmt(cost)+'</div></button>'
+            + '<button class="dbtn" data-act="diabuy" data-kind="upg" data-id="'+u.key+'">💎'+(2*(lvl+1)+1)+'</button></div>')
       + '</div>';
   }
   el.innerHTML = h;
@@ -1326,8 +1463,23 @@ document.addEventListener("click", function(ev){
   else if(a === "talk"){ openDialogue(act.getAttribute("data-id")); }
   else if(a === "again"){ if(currentStaff){ renderDialogue(currentStaff, true); beep("click"); } }
   else if(a === "boost"){ talkBoost(act.getAttribute("data-id")); }
+  else if(a === "comp"){ compAct(act.getAttribute("data-id"), act.getAttribute("data-mode")); }
+  else if(a === "trade"){ tradeAct(act.getAttribute("data-id"), act.getAttribute("data-side")); }
+  else if(a === "shop"){ shopAct(act.getAttribute("data-id")); }
+  else if(a === "rest"){ doRest(); }
+  else if(a === "office"){ doOffice(); }
+  else if(a === "diapick"){ pickPack(act.getAttribute("data-id")); }
+  else if(a === "adm"){ switchTab("admin"); loadAdmin(); }
+  else if(a === "admok"){ adminDecide(act.getAttribute("data-id"), true); }
+  else if(a === "admno"){ adminDecide(act.getAttribute("data-id"), false); }
+  else if(a === "diabuy"){ buyWithDia(act.getAttribute("data-kind"), act.getAttribute("data-id")); }
+  else if(a === "dia"){ switchTab("dia"); }
 });
 
+$("#diaSend").addEventListener("click", sendDiamondReq);
+$("#diaCopy").addEventListener("click", function(){
+  try{ navigator.clipboard.writeText("01001081015"); this.textContent="اتنسخ"; }catch(e){}
+});
 $("#clickzone").addEventListener("click", function(ev){ doClick(ev); });
 $("#clickzone").addEventListener("keydown", function(ev){ if(ev.key===" "||ev.key==="Enter"){ ev.preventDefault(); doClick(); } });
 
@@ -1415,6 +1567,14 @@ function errMsg(d){
   if(e==="cooldown") return "لسه بدري — استنى شوية";
   if(e==="too_fast") return "على مهلك شوية";
   if(e==="min") return "أقل مساهمة ١٠٠ أتعاب";
+  if(e==="tired") return "تعبان — روح البيت وارتاح شوية";
+  if(e==="rep") return "سمعتك لسه مش كفاية للشركة دي (محتاج "+(d.need||0)+")";
+  if(e==="owned") return "عندك واحد منه خلاص";
+  if(e==="few") return "معندكش الكمية دي";
+  if(e==="locked") return "افتح الشركة الأول";
+  if(e==="already") return "الشركة دي مفتوحة";
+  if(e==="bad_qty") return "حدد كمية";
+  if(e==="cooldown") return "لسه بدري — استنى شوية";
   if(e==="no_offer") return "القضية دي خلصت — اختار غيرها";
   return "مش عارف أنفّذ الطلب";
 }
@@ -1426,6 +1586,11 @@ function adopt(st){
   S.staff = st.staff || []; S.upg = st.upg || S.upg; S.offers = st.offers || []; S.boosts = st.boosts || {};
   var old = {}; (S.cases||[]).forEach(function(c){ old[c.id] = c.t; });
   S.cases = (st.cases||[]).map(function(c){ c.t = Math.max(Number(c.prog)||0, old[c.id]||0); return c; });
+  S.energy = st.energy!=null?Number(st.energy):100; S.atHome = !!st.at_home;
+  S.companies = st.companies||{}; S.holdings = st.holdings||{}; S.home = st.home||{};
+  S.comfort = Number(st.comfort)||0; S.crate = Number(st.crate)||0;
+  S.diamonds = Number(st.diamonds)||0; S.isAdmin = !!st.is_admin;
+  S.holdval = Number(st.holdval)||0; S.food = Number(st.food)||0; S.trades = Number(st.trades)||0;
   S.rateSnap = Number(st.rate)||0; S.started = true;
   lastTick = now();
   renderAll(); updateStats();
@@ -1526,7 +1691,246 @@ function renderShared(){
     + (list ? '<div class="hint" style="margin:8px 0 10px">أكبر المساهمين: '+list+'</div>' : '')
     + '<button class="btn gold" data-act="contrib" style="width:100%">ساهم بـ ١٠٠٠ أتعاب</button>';
 }
-function renderExtras(){ renderBoard(); renderOnline(); renderShared(); }
+
+/* ================= COMPANIES / MARKET / HOME ================= */
+var COMPANIES = [
+  {key:"import",     name:"شركة استيراد وتصدير", icon:"🚢", open:120000,  rep:50,  base:900,   desc:"تصدير حاجتين وواردات — دخل ثابت"},
+  {key:"realestate", name:"شركة عقارات",         icon:"🏢", open:600000,  rep:150, base:3600,  desc:"بتأجّر وتبيع — دخل أكبر"},
+  {key:"tech",       name:"شركة برمجيات",        icon:"💻", open:3000000, rep:400, base:12000, desc:"أكبر دخل في المجموعة"}
+];
+var MARKET = [
+  {key:"gold",   name:"ذهب (جرام)",   unit:"جم"},
+  {key:"nile",   name:"بنك النيل",    unit:"سهم"},
+  {key:"delta",  name:"الدلتا للصناعة", unit:"سهم"},
+  {key:"techno", name:"تكنو مصر",     unit:"سهم"},
+  {key:"agri",   name:"النيل للزراعة", unit:"سهم"}
+];
+var SHOP_FOOD = [
+  {key:"veg",    name:"خضار طازة",  price:80,  ef:"+٤ طاقة"},
+  {key:"fruit",  name:"فاكهة",      price:120, ef:"+٥ طاقة"},
+  {key:"coffee", name:"قهوة",       price:90,  ef:"+٦ طاقة"},
+  {key:"meat",   name:"لحمة",       price:400, ef:"+٨ طاقة"}
+];
+var SHOP_HOME = [
+  {key:"plants",  name:"زرع وشجر",     price:2500,  ef:"راحة +١"},
+  {key:"tv",      name:"تليفزيون",     price:8000,  ef:"راحة +٣"},
+  {key:"sofa",    name:"كنبة",         price:12000, ef:"راحة +٤"},
+  {key:"ac",      name:"تكييف",        price:15000, ef:"راحة +٥"},
+  {key:"kitchen", name:"مطبخ جديد",    price:18000, ef:"راحة +٦"},
+  {key:"bed",     name:"سرير مريح",    price:25000, ef:"راحة +٨"}
+];
+var mktData = null, mktTimer = 0;
+
+function compLevel(k){ return Number(S.companies && S.companies[k])||0; }
+function compIncome(c, lv){ return c.base * Math.pow(lv, 1.45) * (1 + 0.12*count("manager")) * (1 + 0.10*upg("marketing")); }
+
+function renderCompanies(){
+  var el = $("#companyList"); if(!el) return;
+  var h = "", total = 0;
+  for(var i=0;i<COMPANIES.length;i++){
+    var c = COMPANIES[i], lv = compLevel(c.key), inc = lv ? compIncome(c, lv) : 0;
+    total += inc;
+    var btn, cls;
+    if(!lv){ btn = "افتح الشركة — " + fmt(c.open) + " أتعاب"; cls = S.money >= c.open && S.rep >= c.rep ? "gold" : "dim"; }
+    else if(lv >= 5){ btn = "أقصى مستوى"; cls = "dim"; }
+    else { var cost = Math.round(c.open * Math.pow(3.2, lv)); btn = "طوّر — " + fmt(cost); cls = S.money >= cost ? "gold" : "dim"; }
+    h += '<div class="card cocard"><div class="top"><div class="ic">'+c.icon+'</div>'
+       + '<div style="flex:1"><div class="nm">'+esc(c.name)+'</div><div class="lv">'+(lv?("مستوى "+lv+" / 5"):("محتاج سمعة "+c.rep))+'</div></div></div>'
+       + '<div class="hint">'+esc(c.desc)+'</div>'
+       + (lv ? '<div class="inc">+'+fmt(inc)+' / ث</div>' : '')
+       + '<div style="display:flex;gap:6px"><button class="btn '+cls+'" style="flex:1" data-act="comp" data-id="'+c.key+'" data-mode="'+(lv?"upgrade":"open")+'">'+btn+'</button>'
+       + (lv && lv<5 ? '<button class="dbtn" data-act="diabuy" data-kind="company" data-id="'+c.key+'">💎'+(20*lv)+'</button>' : '')
+       + '</div></div>';
+  }
+  el.innerHTML = h;
+  var t = $("#crateTotal"); if(t) t.textContent = fmt(total) + " / ث";
+  var n = $("#nComp"); if(n) n.textContent = Object.keys(S.companies||{}).length;
+}
+
+function spark(arr, up){
+  if(!arr || arr.length<2) return "";
+  var mn = Math.min.apply(null,arr), mx = Math.max.apply(null,arr), rng = (mx-mn)||1;
+  var pts = arr.map(function(v,i){ return (i/(arr.length-1)*70).toFixed(1)+","+(20-((v-mn)/rng*18)).toFixed(1); }).join(" ");
+  return '<svg class="spark" viewBox="0 0 70 22"><polyline points="'+pts+'" fill="none" stroke="'+(up?"#7ee2a8":"#ff8f8f")+'" stroke-width="1.6"/></svg>';
+}
+
+function renderMarket(){
+  var el = $("#marketList"); if(!el) return;
+  if(!mktData || !mktData.prices){ el.innerHTML = '<div class="hint">السوق بيفتح…</div>'; return; }
+  var h = "";
+  for(var i=0;i<MARKET.length;i++){
+    var m = MARKET[i], px = Number(mktData.prices[m.key])||0;
+    var ser = (mktData.series && mktData.series[m.key]) || [];
+    var prev = ser.length ? Number(ser[ser.length-2]) : px;
+    var chg = prev ? ((px-prev)/prev*100) : 0;
+    var held = Number((S.holdings||{})[m.key])||0;
+    h += '<div class="mrow"><div class="nm">'+esc(m.name)+'</div>'
+       + spark(ser, chg>=0)
+       + '<div class="px">'+fmt(px)+'</div>'
+       + '<div class="chg '+(chg>=0?"up":"dn")+'">'+(chg>=0?"▲":"▼")+Math.abs(chg).toFixed(1)+'%</div>'
+       + '<div class="qty">'+fmt(held)+' '+m.unit+'</div>'
+       + '<div class="mbtn"><button class="btn gold" data-act="trade" data-id="'+m.key+'" data-side="buy">اشتري</button>'
+       + '<button class="btn ghost" data-act="trade" data-id="'+m.key+'" data-side="sell">بيع</button></div></div>';
+  }
+  el.innerHTML = h;
+  var tot = 0;
+  for(var j=0;j<MARKET.length;j++){ var k=MARKET[j].key; tot += (Number((S.holdings||{})[k])||0) * (Number(mktData.prices[k])||0); }
+  var ht = $("#holdTotal"); if(ht) ht.textContent = fmt(tot) + " أتعاب";
+  var hl = $("#holdList");
+  if(hl){
+    var rows = MARKET.filter(function(m){ return (Number((S.holdings||{})[m.key])||0) > 0; })
+      .map(function(m){ return esc(m.name)+": <b>"+fmt(Number(S.holdings[m.key]))+"</b> "+m.unit; });
+    hl.innerHTML = rows.length ? rows.join(" · ") : "لسه مشتريتش حاجة";
+  }
+  var g = $("#nGold"); if(g && mktData.prices) g.textContent = fmt(mktData.prices.gold);
+}
+
+function renderHome(){
+  var el = $("#foodShop"); if(!el) return;
+  function items(list){
+    return list.map(function(it){
+      var owned = (Number((S.home||{})[it.key])||0) > 0;
+      var cls = S.money >= it.price ? "gold" : "dim";
+      var label = owned ? "عندك" : "اشتري";
+      return '<div class="sitem"><div class="nm">'+esc(it.name)+'</div><div class="p">'+fmt(it.price)+' أتعاب</div>'
+        + '<div class="ef">'+esc(it.ef)+'</div>'
+        + '<button class="btn '+(owned?"dim":cls)+'" data-act="shop" data-id="'+it.key+'" '+(owned?"disabled":"")+'>'+label+'</button></div>';
+    }).join("");
+  }
+  el.innerHTML = items(SHOP_FOOD);
+  var h2 = $("#homeShop"); if(h2) h2.innerHTML = items(SHOP_HOME);
+  var en = $("#homeEnergy"); if(en) en.textContent = Math.round(S.energy) + " / 100";
+  var bar = $("#homeEnergyBar"); if(bar) bar.style.width = Math.max(0,Math.min(100,S.energy)) + "%";
+  var cm = $("#homeComfort"); if(cm) cm.textContent = fmt(S.comfort||0);
+  var br = $("#btnRest"), bo = $("#btnOffice");
+  if(br) br.style.display = S.atHome ? "none" : "block";
+  if(bo) bo.style.display = S.atHome ? "block" : "none";
+  var hh = $("#homeHint"); if(hh) hh.textContent = S.atHome ? "انت في البيت — المكتب مقفول" : "انت في المكتب";
+  var nh = $("#nHome"); if(nh) nh.textContent = Object.keys(S.home||{}).length;
+}
+
+function renderEnergyBar(){
+  var bar = $("#stEnergyBar"), lab = $("#stEnergyLab");
+  if(bar) bar.style.width = Math.max(0,Math.min(100,S.energy)) + "%";
+  if(lab) lab.textContent = Math.round(S.energy) + (S.atHome ? " · في البيت" : "");
+}
+
+function compAct(key, mode){
+  rpc("game_company",{p_key:key, p_action:mode}).then(function(d){
+    if(!d.ok){ toast(errMsg(d)); return; }
+    adopt(d.state); beep("cash"); toast(mode==="open" ? "🏢 الشركة اتفتحت" : "⬆️ الشركة كبرت");
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function tradeAct(key, side){
+  var q = side==="buy" ? 1 : 1;
+  rpc("game_trade",{p_key:key, p_qty:q, p_side:side}).then(function(d){
+    if(!d.ok){ toast(errMsg(d)); return; }
+    adopt(d.state); beep("click"); toast((side==="buy"?"اشتريت ":"بعت ") + "1");
+    loadMarket();
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function shopAct(key){
+  rpc("game_shop",{p_key:key}).then(function(d){
+    if(!d.ok){ toast(errMsg(d)); return; }
+    adopt(d.state); beep("cash"); toast("🛒 اشتريت");
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function doRest(){
+  rpc("game_rest").then(function(d){ if(d.ok){ adopt(d.state); toast("🌙 قفلت المكتب وروحت البيت"); } }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function doOffice(){
+  rpc("game_office").then(function(d){ if(d.ok){ adopt(d.state); toast("💼 رجعت المكتب"); } }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function loadMarket(){
+  if(!ME) return;
+  rpc("game_market").then(function(d){ if(d.ok){ mktData = d; renderMarket(); } }).catch(function(){});
+}
+
+
+/* ================= DIAMONDS ================= */
+var diaData = null, diaSel = null;
+var DIA_PACKS = [{key:"p30",diamonds:30,egp:120},{key:"p80",diamonds:80,egp:280},{key:"p250",diamonds:250,egp:750}];
+
+function renderDiamonds(){
+  var b = $("#diaBal"); if(b) b.textContent = fmt(S.diamonds||0);
+  var n = $("#nDia"); if(n) n.textContent = fmt(S.diamonds||0);
+  var el = $("#diaPacks");
+  if(el && !el.getAttribute("data-built")){
+    el.setAttribute("data-built","1");
+    el.innerHTML = DIA_PACKS.map(function(p){
+      return '<div class="diapack"><div class="am">'+p.diamonds+' 💎</div><div class="pr">'+p.egp+' جنيه</div>'
+        + '<button class="btn gold" data-act="diapick" data-id="'+p.key+'">اختار</button></div>';
+    }).join("");
+  }
+  var box = $("#adminBox"); if(box) box.style.display = S.isAdmin ? "block" : "none";
+  var am = $("#diaAmount");
+  if(am && diaSel){
+    var p = DIA_PACKS.filter(function(x){ return x.key===diaSel; })[0];
+    if(p) am.innerHTML = "حوّل <b>"+p.egp+" جنيه</b> على الرقم ده عشان تاخد <b>"+p.diamonds+" ماسة</b>";
+  }
+  var rq = $("#diaReqs");
+  if(rq && diaData && diaData.requests){
+    if(!diaData.requests.length){ rq.innerHTML = '<div class="hint">لسه مفيش طلبات</div>'; }
+    else rq.innerHTML = diaData.requests.map(function(r){
+      var st = r.status==="pending" ? "منتظر الموافقة" : (r.status==="approved" ? "اتوافق عليه" : "مرفوض");
+      return '<div class="reqrow"><span>'+r.diamonds+' 💎 — '+fmt(r.egp)+' ج</span><span class="st-'+r.status+'">'+st+'</span></div>';
+    }).join("");
+  }
+}
+
+function renderAdmin(){
+  var el = $("#admList"); if(!el) return;
+  if(!S.isAdmin){ el.innerHTML = '<div class="hint">الصفحة دي للمالك بس</div>'; return; }
+  if(!admRows.length){ el.innerHTML = '<div class="hint">مفيش طلبات منتظرة</div>'; return; }
+  el.innerHTML = admRows.map(function(r){
+    return '<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px">'
+      + '<b>'+esc(r.username||"—")+'</b><span>'+r.diamonds+' 💎 / '+fmt(r.egp)+' ج</span></div>'
+      + '<div class="hint" style="margin:6px 0">رقم العملية: <b>'+esc(r.ref)+'</b></div>'
+      + '<div style="display:flex;gap:8px"><button class="btn gold" data-act="admok" data-id="'+r.id+'">موافقة</button>'
+      + '<button class="btn ghost" data-act="admno" data-id="'+r.id+'">رفض</button></div></div>';
+  }).join("");
+  var h = $("#admHint"); if(h) h.textContent = admRows.length + " طلب";
+}
+
+var admRows = [];
+function loadDiamonds(){
+  if(!ME) return;
+  rpc("game_diamonds").then(function(d){ if(d.ok){ diaData = d; S.diamonds = d.diamonds; S.isAdmin = d.is_admin; renderDiamonds(); } }).catch(function(){});
+}
+function loadAdmin(){
+  if(!ME || !S.isAdmin) return;
+  rpc("game_admin_pending").then(function(d){ if(d.ok){ admRows = d.rows||[]; renderAdmin(); } }).catch(function(){});
+}
+function pickPack(k){ diaSel = k; renderDiamonds(); beep("click"); }
+function sendDiamondReq(){
+  var ref = ($("#diaRef")||{}).value || "";
+  if(!diaSel){ toast("اختار باقة الأول"); return; }
+  if(ref.trim().length < 6){ toast("اكتب رقم عملية التحويل"); return; }
+  rpc("game_diamond_request",{p_pack:diaSel, p_ref:ref.trim()}).then(function(d){
+    if(!d.ok){
+      toast(d.error==="too_many" ? "عندك ٣ طلبات منتظرة — استنى الموافقة" : "مش قادر أبعت الطلب");
+      return;
+    }
+    diaData = d.req; S.diamonds = d.req.diamonds; renderDiamonds();
+    var f = $("#diaRef"); if(f) f.value = "";
+    toast("📨 الطلب اتبعت — مستني الموافقة");
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function adminDecide(id, ok){
+  rpc("game_admin_decide",{p_id:id, p_ok:ok}).then(function(d){
+    if(!d.ok){ toast(d.error==="not_admin" ? "مش مسموح" : "حصلت مشكلة"); return; }
+    admRows = (d.pending && d.pending.rows) || []; renderAdmin();
+    toast(ok ? "✅ اتوافق" : "❌ اترفض");
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+function buyWithDia(kind, key){
+  rpc("game_buy_dia",{p_kind:kind, p_key:key}).then(function(d){
+    if(!d.ok){ toast(d.error==="no_dia" ? ("محتاج "+(d.cost||0)+" ماسة") : errMsg(d)); return; }
+    adopt(d.state); beep("cash"); toast("💎 اتخصم واترقّت");
+  }).catch(function(){ toast("مش قادر أوصل للسيرفر"); });
+}
+
+function renderExtras(){ renderBoard(); renderOnline(); renderShared(); renderCompanies(); renderMarket(); renderHome(); renderEnergyBar(); renderDiamonds(); renderAdmin(); }
 
 /* ---------- loops ---------- */
 function startLoops(){
@@ -1535,7 +1939,11 @@ function startLoops(){
     if(!ME) return;
     if(pendingClicks > 0){
       var n = pendingClicks; pendingClicks = 0;
-      rpc("game_click",{p_n:n}).then(function(d){ if(d.ok) adopt(d.state); else pendingClicks += n; }).catch(function(){ pendingClicks += n; });
+      rpc("game_click",{p_n:n}).then(function(d){
+        if(d.ok){ adopt(d.state); if(d.tired) toast("تعبت — روح البيت وارتاح"); }
+        else if(d.error==="tired"){ toast("تعبت — روح البيت وارتاح"); adopt(d.state); }
+        else pendingClicks += n;
+      }).catch(function(){ pendingClicks += n; });
     }
   }, 1200);
   setInterval(function(){
@@ -1549,6 +1957,10 @@ function startLoops(){
       adopt(d.state);
     }).catch(function(){});
   }, 4000);
+  setInterval(function(){ if(ME && activeTab==="market") loadMarket(); }, 9000);
+  setInterval(function(){ if(ME) loadMarket(); }, 25000);
+  setInterval(function(){ if(ME) loadDiamonds(); }, 30000);
+  setInterval(function(){ if(ME && S.isAdmin && activeTab==="admin") loadAdmin(); }, 8000);
   setInterval(function(){ if(ME) rpc("game_leaderboard").then(function(d){ lbRows = d.rows||[]; renderBoard(); }).catch(function(){}); }, 15000);
   setInterval(function(){ if(ME) rpc("game_shared").then(function(d){ sharedData = d; renderShared(); }).catch(function(){}); }, 20000);
   setTimeout(function(){ if(ME) rpc("game_leaderboard").then(function(d){ lbRows = d.rows||[]; renderBoard(); }).catch(function(){}); }, 800);
@@ -1604,6 +2016,8 @@ function doAuth(mode){
 
 /* ---------- boot online ---------- */
 function bootOnline(){
+  setTimeout(loadMarket, 1500);
+  setTimeout(loadDiamonds, 1800);
   var ov = document.createElement("div");
   ov.className = "auth"; ov.id = "authOverlay";
   ov.innerHTML = '<div class="authbox"><div class="seal">⚖</div><h1>مكتب المحاماة</h1>'
